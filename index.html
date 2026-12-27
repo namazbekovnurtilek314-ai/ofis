@@ -17,8 +17,8 @@ main{padding:24px;max-width:22em}button{font:inherit;padding:.6em 1.4em;border:0
 const repo = "namazbekovnurtilek314-ai/ofis", t = document.getElementById("t"), b = document.getElementById("b");
 async function address() {
   const sources = [
-    ["https://api.github.com/repos/" + repo + "/contents/adres.json", { Accept: "application/vnd.github.raw+json" }],
-    ["https://raw.githubusercontent.com/" + repo + "/main/adres.json", {}],
+    ["https://api.github.com/repos/" + repo + "/contents/adres.json?ref=adres&t=" + Date.now(), { Accept: "application/vnd.github.raw+json" }],
+    ["https://raw.githubusercontent.com/" + repo + "/adres/adres.json?t=" + Date.now(), {}],
   ];
   for (const [url, headers] of sources) {
     try {
@@ -35,7 +35,7 @@ async function alive(url) {
 async function go() {
   b.hidden = true; t.textContent = "Открываю…";
   let why = "";
-  for (let i = 0; i < 9; i++) {  // адрес мог только что смениться, даём ему до полутора минут
+  for (let i = 0; i < 12; i++) {  // адрес мог только что смениться, даём ему до двух минут
     if (i) await new Promise((ok) => setTimeout(ok, 10000));
     let url;
     try { url = await address(); } catch { why = "Нет связи. Проверьте интернет."; continue; }
