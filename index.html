@@ -28,14 +28,23 @@ async function address() {
   }
   throw new Error();
 }
+async function alive(url) {
+  try { return (await fetch(url + "/zhiv", { cache: "no-store", signal: AbortSignal.timeout(8000) })).status === 204; }
+  catch { return false; }
+}
 async function go() {
   b.hidden = true; t.textContent = "Открываю…";
-  let url;
-  try { url = await address(); } catch { return fail("Нет связи. Проверьте интернет."); }
-  if (!/^https:\/\/[a-z0-9-]+\.trycloudflare\.com$/.test(url)) return fail("Доступ сейчас закрыт. Откройте его на компьютере.");
-  try { await fetch(url + "/vhod.html", { mode: "no-cors", cache: "no-store" }); }
-  catch { return fail("Компьютер не отвечает. Он выключен, спит или без интернета."); }
-  location.replace(url + "/");
+  let why = "";
+  for (let i = 0; i < 9; i++) {  // адрес мог только что смениться, даём ему до полутора минут
+    if (i) await new Promise((ok) => setTimeout(ok, 10000));
+    let url;
+    try { url = await address(); } catch { why = "Нет связи. Проверьте интернет."; continue; }
+    if (url && !/^https:\/\/[a-z0-9-]+\.trycloudflare\.com$/.test(url)) return fail("Адрес записан с ошибкой.");
+    if (url && await alive(url)) return location.replace(url + "/");
+    why = url ? "Компьютер не отвечает. Он выключен, спит или без интернета." : "Доступ сейчас закрыт. Откройте его на компьютере.";
+    t.textContent = url ? "Жду ответа компьютера…" : "Доступ закрыт. Проверяю ещё раз…";
+  }
+  fail(why);
 }
 function fail(text) { t.textContent = text; b.hidden = false; }
 b.onclick = go; go();
